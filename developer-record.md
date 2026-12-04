@@ -729,3 +729,48 @@ media/shortcuts.js        # 按键捕获逻辑
 
 **涉及文件**：`version/releases.json`、`version/explain.md`、`CONTRIBUTING.md`、`CHANGELOG.md`、仓外发版脚本
 
+---
+
+### 文件节点 alias 优先展示 + 右键复制分区（2026-05-01）
+
+| 项 | 决策 |
+|----|------|
+| 问题 | 窄侧栏时 VS Code TreeView / 搜索树会先压扁 `label`（alias），长路径旁注仍占空间 |
+| 路径旁注 | 新增 `tabGroups.display.filePathDisplayMode`：`short`（默认，basename）/ `hover` / `full`；tooltip 始终含完整路径与显示名 |
+| 搜索树 | `.tree-label` `flex-shrink:0`；`.tree-desc` `flex:1; min-width:0` 优先截断 |
+| 右键菜单 | 扁平主菜单；`1_file` 现有操作 / `2_copy` 复制显示名·相对路径·绝对路径·分支名 / `3_info` 查看全部信息… |
+| copyPath | 标题改为「复制相对路径」，语义不变 |
+| 分支复制 | 无分支时状态栏提示「未记录来源分支」 |
+| 详情页 | `fileDetailsWebview.ts` 只读可复制；不改 path/branch；改 alias 仍走重命名 |
+| Skill | `AI_GUIDE_VERSION` → 9（补充 `filePathDisplayMode`） |
+
+**涉及**：`types`、`fileEntryUtils`、`displaySettingsUtils`、`treeProvider`、`commands`、`fileDetailsWebview`、`package.json`、`media/search.css`、`media/settings.*`、`settingsWebview`、`src/explain.md`、Skill / example、文档
+
+---
+
+### 文件详情页可编辑（2026-05-01）
+
+| 项 | 决策 |
+|----|------|
+| 问题 | 「查看全部信息…」初衷是可复制修改；此前做成只读，需补编辑 |
+| 可编辑 | **显示名（alias）**、**来源分支（可清空）**；写回 `tab-groups.json` |
+| 多组 alias | 对齐 `tabGroups.renameFile`：多组同路径时询问是否同步所有组别 |
+| 只读 | 相对路径 / folder（说明改路径请移除再加入或手改 JSON，不 silent 改磁盘名）、绝对路径（派生值）、标记列表（仍走树右键） |
+| API | `TabGroupsManager.updateFileBranch`；详情页 session 绑定 manager + groupId + path |
+
+**涉及**：`fileDetailsWebview.ts`、`commands.ts`、`tabGroupsManager.ts`、`README.md`、`developer-readme.md`、`src/explain.md`
+
+---
+
+### 文件详情页可编辑（2026-05-01）
+
+| 项 | 决策 |
+|----|------|
+| 问题 | 「查看全部信息…」初衷是可复制修改；此前做成只读，需补编辑 |
+| 可编辑 | **显示名（alias）**、**来源分支（可清空）**；写回 `tab-groups.json` |
+| 多组 alias | 对齐 `tabGroups.renameFile`：多组同路径时询问是否同步所有组别 |
+| 只读 | 相对路径 / folder（说明改路径请移除再加入或手改 JSON，不 silent 改磁盘名）、绝对路径（派生值）、标记列表（仍走树右键） |
+| API | `TabGroupsManager.updateFileBranch`；详情页 session 绑定 manager + groupId + path |
+
+**涉及**：`fileDetailsWebview.ts`、`commands.ts`、`tabGroupsManager.ts`、`README.md`、`developer-readme.md`、`src/explain.md`
+

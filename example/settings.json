@@ -14,7 +14,8 @@
     "markerJumpHintMode": "always",
     "markerJumpHintSeconds": 1,
     "showSourceBranch": true,
-    "groupTypeDisplayMode": "label"
+    "groupTypeDisplayMode": "label",
+    "filePathDisplayMode": "short"
   },
   "tabGroups.search": {
     "mode": "fuzzy",

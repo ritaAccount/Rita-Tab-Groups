@@ -119,7 +119,7 @@ Closing an editor tab **does not** remove the file from the group. Use **Remove 
 
 #### Settings (gear)
 
-- **General** — open `tab-groups.json`; migrate schema when outdated; **Export** / **Import** config (full or selected groups; merge or replace)
+- **General** — open `tab-groups.json`; migrate schema when outdated (backs up to `.vscode/tab-groups.json.bak` before overwrite); **Export** / **Import** config (full or selected groups; merge or replace)
 - **Display** — marker hint (always / timed / off); show source branch; where to show group type (label / hover / both)
 - **Shortcuts** — click a field, press keys, Save → workspace `tabGroups.shortcuts` + user `keybindings.json`
 
@@ -310,11 +310,13 @@ Validated on save; watch escaping (`.` → `\.`).
 | 操作 | 怎么做 |
 |------|--------|
 | 打开 | 单击；有标记时跳到第一条 |
-| 重命名（别名） | 改侧边栏显示名，不动真实路径 |
-| 移除 / 复制路径 | 右键 |
+| 重命名（别名） | 改侧边栏显示名，不动真实路径；窄侧栏优先完整显示别名 |
+| 移除 | 右键 |
+| 复制显示名 / 相对路径 / 绝对路径 / 分支名 | 右键（复制区分区） |
+| 查看全部信息… | 右键打开详情页：可复制各字段；可改显示名与来源分支并保存 |
 | 添加游标 / 函数 / 字符匹配 | 右键或快捷键 |
 | 上一 / 下一标记 | 快捷键；左下角提示可在设置里调 |
-| 来源分支 | 悬停查看（设置 → 显示 可关） |
+| 来源分支 | 悬停或右键复制；设置 → 显示 可关旁注 |
 
 关掉编辑器标签**不会**把文件踢出分组。要从组里拿掉，请用侧边栏 **从分组中移除**，或标签菜单 **取消分组**。同一文件可以进多个组；取消时选 **全部分组** 可一次清光。
 
@@ -325,8 +327,8 @@ Validated on save; watch escaping (`.` → `\.`).
 
 #### 设置（齿轮）
 
-- **通用** — 打开 `tab-groups.json`；配置 schema 落后时可一键升级；**导出配置** / **导入配置**（全部或所选分组；导入可合并或整文件替换）
-- **显示** — 标记提示（一直 / 按秒 / 关）；是否显示来源分支；分组类型显示在名称后 / 仅悬停 / 两者都要
+- **通用** — 打开 `tab-groups.json`；配置 schema 落后时可一键升级（写回前备份为 `.vscode/tab-groups.json.bak`）；**导出配置** / **导入配置**（全部或所选分组；导入可合并或整文件替换）
+- **显示** — 标记提示（一直 / 按秒 / 关）；是否显示来源分支；分组类型显示在名称后 / 仅悬停 / 两者都要；文件路径旁注（短文件名 / 仅悬停 / 完整相对路径，默认短路径以保住别名）
 - **快捷键** — 点输入框再按键，保存后写入工作区 `tabGroups.shortcuts` 并同步本机 keybindings
 
 分组也可右键 **导出此分组**（该子树 + 引用到的全局规则）。

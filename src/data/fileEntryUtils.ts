@@ -2,6 +2,7 @@ import {
   FileMarkerGroup,
   FileMarkerItem,
   FileMarkerType,
+  FilePathDisplayMode,
   FlatFileMarker,
   Group,
   GroupFileEntry,
@@ -240,21 +241,59 @@ export function formatFileLocationSuffix(entry: GroupFileEntry): string {
   return ` · ${flat.length} 处标记`;
 }
 
+function fullRelativePathLabel(
+  entry: GroupFileEntry,
+  showFolder?: boolean,
+): string {
+  return showFolder && entry.folder ? `${entry.folder}/${entry.path}` : entry.path;
+}
+
+function shortRelativePathLabel(
+  entry: GroupFileEntry,
+  showFolder?: boolean,
+): string {
+  const baseName = entry.path.split('/').pop() ?? entry.path;
+  return showFolder && entry.folder ? `${entry.folder}/${baseName}` : baseName;
+}
+
+function joinDescriptionParts(parts: string[], markerSuffix: string): string {
+  const body = parts.filter(Boolean).join(' · ');
+  if (!body) {
+    return markerSuffix.replace(/^ · /, '');
+  }
+  return `${body}${markerSuffix}`;
+}
+
 export function formatFileEntryDescription(
   entry: GroupFileEntry,
   exists: boolean,
-  options?: { showSourceBranch?: boolean; showFolder?: boolean },
+  options?: {
+    showSourceBranch?: boolean;
+    showFolder?: boolean;
+    pathDisplayMode?: FilePathDisplayMode;
+  },
 ): string {
+  const mode = options?.pathDisplayMode ?? 'short';
+  const markerSuffix = formatFileLocationSuffix(entry);
+  const parts: string[] = [];
+
+  if (options?.showSourceBranch && entry.branch) {
+    parts.push(truncateBranchLabel(entry.branch));
+  }
+
+  if (mode === 'hover') {
+    if (!exists) {
+      parts.push('不存在');
+    }
+    return joinDescriptionParts(parts, markerSuffix);
+  }
+
   const pathBase =
-    options?.showFolder && entry.folder
-      ? `${entry.folder}/${entry.path}`
-      : entry.path;
-  const pathLabel = exists ? pathBase : `${pathBase}（不存在）`;
-  const branchPrefix =
-    options?.showSourceBranch && entry.branch
-      ? `${truncateBranchLabel(entry.branch)} · `
-      : '';
-  return `${branchPrefix}${pathLabel}${formatFileLocationSuffix(entry)}`;
+    mode === 'full'
+      ? fullRelativePathLabel(entry, options?.showFolder)
+      : shortRelativePathLabel(entry, options?.showFolder);
+  parts.push(exists ? pathBase : `${pathBase}（不存在）`);
+  return joinDescriptionParts(parts, markerSuffix);
 }
 
 export function formatFileEntryTooltip(
@@ -262,14 +301,13 @@ export function formatFileEntryTooltip(
   exists: boolean,
   options?: { showSourceBranch?: boolean; showFolder?: boolean },
 ): string {
-  const lines: string[] = [];
+  const lines: string[] = [`显示名：${entry.alias}`];
   if (options?.showSourceBranch && entry.branch) {
     lines.push(`分支：${entry.branch}`);
   }
-  lines.push(formatFileEntryDescription(entry, exists, {
-    showSourceBranch: false,
-    showFolder: options?.showFolder,
-  }));
+  const pathBase = fullRelativePathLabel(entry, options?.showFolder);
+  const pathLabel = exists ? pathBase : `${pathBase}（不存在）`;
+  lines.push(pathLabel + formatFileLocationSuffix(entry));
   return lines.join('\n');
 }
 

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import {
   DEFAULT_DISPLAY_SETTINGS,
   DisplaySettings,
+  FilePathDisplayMode,
   GroupTypeDisplayMode,
   MarkerJumpHintMode,
 } from '../data/types';
@@ -37,6 +38,13 @@ function normalizeGroupTypeDisplayMode(value: unknown): GroupTypeDisplayMode {
   return DEFAULT_DISPLAY_SETTINGS.groupTypeDisplayMode;
 }
 
+function normalizeFilePathDisplayMode(value: unknown): FilePathDisplayMode {
+  if (value === 'short' || value === 'hover' || value === 'full') {
+    return value;
+  }
+  return DEFAULT_DISPLAY_SETTINGS.filePathDisplayMode;
+}
+
 export function getDisplaySettings(): DisplaySettings {
   const partial = vscode.workspace.getConfiguration(SECTION).get<Partial<DisplaySettings>>(CONFIG_KEY);
   return {
@@ -44,6 +52,7 @@ export function getDisplaySettings(): DisplaySettings {
     markerJumpHintSeconds: normalizeSeconds(partial?.markerJumpHintSeconds),
     showSourceBranch: normalizeShowSourceBranch(partial?.showSourceBranch),
     groupTypeDisplayMode: normalizeGroupTypeDisplayMode(partial?.groupTypeDisplayMode),
+    filePathDisplayMode: normalizeFilePathDisplayMode(partial?.filePathDisplayMode),
   };
 }
 
@@ -53,6 +62,7 @@ export async function saveDisplaySettings(settings: DisplaySettings): Promise<Di
     markerJumpHintSeconds: normalizeSeconds(settings.markerJumpHintSeconds),
     showSourceBranch: normalizeShowSourceBranch(settings.showSourceBranch),
     groupTypeDisplayMode: normalizeGroupTypeDisplayMode(settings.groupTypeDisplayMode),
+    filePathDisplayMode: normalizeFilePathDisplayMode(settings.filePathDisplayMode),
   };
 
   await vscode.workspace

@@ -26,6 +26,7 @@
 ## 2. 数据结构设计（JSON Schema）
 
 存储路径：`<workspaceRoot>/.vscode/tab-groups.json`  
+schema 迁移写回前备份：`<workspaceRoot>/.vscode/tab-groups.json.bak`（覆盖写入；备份失败则不覆盖原配置）。  
 权威类型定义：`src/data/types.ts`。下面与源码对齐；若有冲突以源码为准。
 
 ```typescript
@@ -207,13 +208,18 @@ interface SearchSettings {
 
 > **注意**：「展开/折叠分组」指的是**编辑器标签页**的批量打开/关闭，**不是**侧边栏树节点的展开/折叠。树节点仍可通过点击分组名称旁的箭头手动展开/折叠以查看文件列表。
 
-**文件节点右键菜单**：
+**文件节点展示**：
 
-- 打开文件（跳转展平后的首个标记，无标记则打开文件开头）
-- 从分组中移除
-- 重命名
-- **添加游标** / **添加函数** / **添加字符匹配**（写入对应 `type` 的 `content[]`，并记录当时 Git 分支）
-- 复制路径
+- `label` = `alias`（重命名显示名）；窄侧栏优先保证可读
+- 旁注路径由 `tabGroups.display.filePathDisplayMode` 控制：`short`（默认，仅 basename）/ `hover`（仅悬停）/ `full`（完整相对路径）；完整信息始终在 tooltip
+- 来源分支仍受 `showSourceBranch` 控制（旁注截断，悬停完整名）
+- 搜索 Webview 同步：`.tree-label` 不轻易 shrink，`.tree-desc` 先被截断
+
+**文件节点右键菜单**（`view/item/context` 与搜索 `webview/context` 双挂；不同 `group` 自动横线分区）：
+
+- 打开文件 / 从分组中移除 / 重命名 / **添加游标** / **添加函数** / **添加字符匹配**（`1_file`）
+- 复制显示名 / 复制相对路径（`tabGroups.copyPath`）/ 复制绝对路径 / 复制分支名（无分支时状态栏提示「未记录来源分支」）（`2_copy`）
+- 查看全部信息…（`3_info`）→ 详情页可复制各字段；**显示名 / 来源分支可编辑保存**（多组同路径改 alias 对齐「重命名」的同步询问）；相对路径 / folder / 绝对路径 / 标记只读（改路径请移除再加入或手改 JSON；标记仍走树右键）
 
 **标记子节点**（文件 → 类型组 → 标记）：
 
@@ -238,8 +244,8 @@ interface SearchSettings {
 - 侧边栏标题栏齿轮图标打开 Webview 面板「Tab Groups 设置」
 - 布局：左侧设置分类，右侧当前分类内容（对齐 Cursor Settings）
 - 分类：**通用**（默认选中）、**显示**、**快捷键**
-- **通用**：打开 `.vscode/tab-groups.json`（`groups` / `configs`）；**配置版本更新**（比较文件 `version` 与 schema `CONFIG_VERSION`，落后则迁移写回）；**导出配置** / **导入配置**（见 §4.x 导入导出）
-- **显示**：**标记左下角显示** — 下拉 `always`（一直显示，默认）/ `timed`（显示秒数，出现时长行）/ `off`（关闭）；**显示来源分支** — 开关（默认开启，侧边栏旁注/悬停）；**分组类型显示** — 下拉 `label`（名称后，默认）/ `hover`（仅悬停）/ `both`（都显示）；**改完即存** 至 `tabGroups.display`
+- **通用**：打开 `.vscode/tab-groups.json`（`groups` / `configs`）；**配置版本更新**（比较文件 `version` 与 schema `CONFIG_VERSION`，落后则迁移写回；写回前将原文覆盖备份为 `.vscode/tab-groups.json.bak`，备份失败则取消写回）；**导出配置** / **导入配置**（见 §4.x 导入导出）
+- **显示**：**标记左下角显示** — 下拉 `always`（一直显示，默认）/ `timed`（显示秒数，出现时长行）/ `off`（关闭）；**显示来源分支** — 开关（默认开启，侧边栏旁注/悬停）；**分组类型显示** — 下拉 `label`（名称后，默认）/ `hover`（仅悬停）/ `both`（都显示）；**文件路径旁注** — 下拉 `short`（文件名，默认）/ `hover`（仅悬停）/ `full`（完整相对路径）；**改完即存** 至 `tabGroups.display`
 - **快捷键** 分类：展示可绑定命令及当前快捷键；点击快捷键框后**按键捕获**录入新组合
 - **保存**：显示配置自动写入；快捷键需点保存写入 `tabGroups.shortcuts` 并同步 keybindings
 - **恢复默认**：显示页立即恢复并保存；快捷键页仅预览，需点保存
@@ -475,7 +481,8 @@ src/
 │   ├── fileLocationUtils.ts
 │   ├── searchView.ts            # 侧边栏 Webview（搜索条 + 分组列表）
 │   ├── searchFilter.ts          # 名称模糊/精准 + 文件夹过滤
-│   └── fileIconTheme.ts         # 文件图标主题（与资源管理器一致）
+│   ├── fileIconTheme.ts         # 文件图标主题（与资源管理器一致）
+│   └── fileDetailsWebview.ts    # 文件详情页（查看全部信息；可改 alias / branch）
 └── settings/                    # 设置页、快捷键、显示 / 搜索配置
     ├── settingsWebview.ts
     ├── importExportCommands.ts  # 导入导出对话框流程

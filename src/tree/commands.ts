@@ -12,8 +12,10 @@ import {
   formatEntryDisplayPath,
   resolveEntryFolder,
   resolveWorkspaceFolder,
+  toAbsoluteUri,
   toRelativePath,
 } from '../workspace/workspaceUtils';
+import { showFileDetailsPanel } from './fileDetailsWebview';
 import {
   collectGitChangesWithRepoPick,
   collectOpenEditorFileRefs,
@@ -1080,7 +1082,66 @@ export function registerCommands(
 
     const display = formatEntryDisplayPath(item.fileEntry, item.folder.name);
     await vscode.env.clipboard.writeText(display);
-    vscode.window.setStatusBarMessage(`已复制路径：${display}`, 3000);
+    vscode.window.setStatusBarMessage(`已复制相对路径：${display}`, 3000);
+  });
+
+  register('tabGroups.copyDisplayName', async (item?: FileTreeItem) => {
+    item = resolveFileItem(item, sidebar);
+    if (!item) {
+      return;
+    }
+
+    await vscode.env.clipboard.writeText(item.fileEntry.alias);
+    vscode.window.setStatusBarMessage(`已复制显示名：${item.fileEntry.alias}`, 3000);
+  });
+
+  register('tabGroups.copyAbsolutePath', async (item?: FileTreeItem) => {
+    item = resolveFileItem(item, sidebar);
+    if (!item) {
+      return;
+    }
+
+    const sourceFolder = resolveEntryFolder(item.folder, item.fileEntry) ?? item.folder;
+    const absolute = toAbsoluteUri(item.relativePath, sourceFolder).fsPath;
+    await vscode.env.clipboard.writeText(absolute);
+    vscode.window.setStatusBarMessage(`已复制绝对路径：${absolute}`, 3000);
+  });
+
+  register('tabGroups.copyBranchName', async (item?: FileTreeItem) => {
+    item = resolveFileItem(item, sidebar);
+    if (!item) {
+      return;
+    }
+
+    const branch = item.fileEntry.branch?.trim();
+    if (!branch) {
+      vscode.window.setStatusBarMessage('未记录来源分支', 3000);
+      return;
+    }
+
+    await vscode.env.clipboard.writeText(branch);
+    vscode.window.setStatusBarMessage(`已复制分支名：${branch}`, 3000);
+  });
+
+  register('tabGroups.showFileDetails', async (item?: FileTreeItem) => {
+    item = resolveFileItem(item, sidebar);
+    if (!item) {
+      return;
+    }
+
+    const manager = managerForGroup(item.groupId);
+    if (!manager) {
+      return;
+    }
+
+    const exists = item.contextValue !== 'missingFile';
+    showFileDetailsPanel(item.folder, item.fileEntry, exists, {
+      manager,
+      groupId: item.groupId,
+      filePath: item.relativePath,
+      sourceFolderName: item.entryFolder,
+      onRefreshTree: () => treeProvider.refresh(),
+    });
   });
 
   register('tabGroups.renameFile', async (item?: FileTreeItem) => {

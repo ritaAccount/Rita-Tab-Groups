@@ -123,10 +123,13 @@ export class FileTreeItem extends vscode.TreeItem {
     );
     this.relativePath = fileEntry.path;
     this.entryFolder = fileEntry.folder;
-    const showSourceBranch = getDisplaySettings().showSourceBranch;
+    const display = getDisplaySettings();
+    const showSourceBranch = display.showSourceBranch;
+    const showFolder = isMultiRootWorkspace() && !!fileEntry.folder;
     this.description = formatFileEntryDescription(fileEntry, exists, {
       showSourceBranch,
-      showFolder: isMultiRootWorkspace() && !!fileEntry.folder,
+      showFolder,
+      pathDisplayMode: display.filePathDisplayMode,
     });
     this.contextValue = exists ? 'file' : 'missingFile';
     this.iconPath = new vscode.ThemeIcon(
@@ -136,7 +139,7 @@ export class FileTreeItem extends vscode.TreeItem {
     this.id = buildFileTreeItemId(groupId, fileEntry.path, fileEntry.folder);
     this.tooltip = formatFileEntryTooltip(fileEntry, exists, {
       showSourceBranch,
-      showFolder: isMultiRootWorkspace() && !!fileEntry.folder,
+      showFolder,
     });
     const sourceFolder = resolveEntryFolder(folder, fileEntry) ?? folder;
     this.resourceUri = toAbsoluteUri(fileEntry.path, sourceFolder);

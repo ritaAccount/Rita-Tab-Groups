@@ -37,6 +37,7 @@ import {
   TabGroupsPackage,
 } from './importExportUtils';
 import {
+  CONFIG_BACKUP_RELATIVE_PATH,
   CONFIG_RELATIVE_PATH,
   GlobalConfig,
   Group,
@@ -60,6 +61,22 @@ export class TabGroupsManager {
     return vscode.Uri.joinPath(this.folder.uri, CONFIG_RELATIVE_PATH);
   }
 
+  private getConfigBackupUri(): vscode.Uri {
+    return vscode.Uri.joinPath(this.folder.uri, CONFIG_BACKUP_RELATIVE_PATH);
+  }
+
+  /** 迁移写回前覆盖写入 `.bak`；失败则抛错，调用方不得覆盖原配置。 */
+  private async writeConfigBackup(originalContent: Uint8Array): Promise<void> {
+    const backupUri = this.getConfigBackupUri();
+    const dirUri = vscode.Uri.joinPath(backupUri, '..');
+    try {
+      await vscode.workspace.fs.createDirectory(dirUri);
+    } catch {
+      // directory may already exist
+    }
+    await vscode.workspace.fs.writeFile(backupUri, originalContent);
+  }
+
   async load(): Promise<void> {
     const uri = this.getConfigUri();
 
@@ -67,10 +84,31 @@ export class TabGroupsManager {
       const content = await vscode.workspace.fs.readFile(uri);
       const parsed = JSON.parse(Buffer.from(content).toString('utf8')) as Partial<TabGroupsData>;
       const { data, migrated } = this.normalizeLoadedData(parsed);
-      this.data = data;
       if (migrated) {
+        try {
+          await this.writeConfigBackup(content);
+        } catch (backupError) {
+          const message =
+            backupError instanceof Error ? backupError.message : String(backupError);
+          // 内存可用规范化后的结构，但保留旧 version，便于重试升级；磁盘原文件不动
+          const previousVersion =
+            typeof parsed.version === 'string' && parsed.version.trim()
+              ? parsed.version.trim()
+              : '0.0.0';
+          this.data = { ...data, version: previousVersion };
+          vscode.window.showErrorMessage(
+            `配置升级前备份失败，已取消写回（原文件未改）：${message}`,
+          );
+          return;
+        }
+        this.data = data;
         await this.save();
-        vscode.window.setStatusBarMessage('标签分组配置已升级', 3000);
+        vscode.window.setStatusBarMessage(
+          '标签分组配置已升级（已备份为 .vscode/tab-groups.json.bak）',
+          5000,
+        );
+      } else {
+        this.data = data;
       }
     } catch (error) {
       if (error instanceof vscode.FileSystemError && error.code === 'FileNotFound') {
@@ -473,6 +511,31 @@ export class TabGroupsManager {
         return;
       }
       file.alias = trimmedAlias;
+    }
+
+    await this.save();
+  }
+
+  /** 更新条目的来源分支元数据（可清空；不改磁盘 / Git） */
+  async updateFileBranch(
+    groupId: string,
+    filePath: string,
+    branch: string | undefined,
+    sourceFolderName?: string,
+  ): Promise<void> {
+    const group = this.getGroup(groupId);
+    const file = group?.files.find((entry) =>
+      fileEntryMatches(entry, filePath, this.folder.name, sourceFolderName),
+    );
+    if (!file) {
+      return;
+    }
+
+    const normalized = normalizeBranchName(branch);
+    if (normalized) {
+      file.branch = normalized;
+    } else {
+      delete file.branch;
     }
 
     await this.save();

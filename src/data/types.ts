@@ -85,12 +85,20 @@ export interface TabGroupsData {
 }
 
 export const CONFIG_RELATIVE_PATH = '.vscode/tab-groups.json';
+/** schema 迁移写回前，保留迁移前原文的备份路径 */
+export const CONFIG_BACKUP_RELATIVE_PATH = '.vscode/tab-groups.json.bak';
 
 /** 标记跳转左下角提示：一直显示 | 按秒数消失 | 关闭 */
 export type MarkerJumpHintMode = 'always' | 'timed' | 'off';
 
 /** 分组类型（手动/正则/引用）显示位置：仅悬停 | 仅名称后 | 都显示 */
 export type GroupTypeDisplayMode = 'hover' | 'label' | 'both';
+
+/**
+ * 文件路径旁注：短路径（仅 basename）| 仅悬停 | 完整相对路径。
+ * 默认 short，保证窄侧栏时 alias 优先可读。
+ */
+export type FilePathDisplayMode = 'short' | 'hover' | 'full';
 
 export interface DisplaySettings {
   markerJumpHintMode: MarkerJumpHintMode;
@@ -100,6 +108,8 @@ export interface DisplaySettings {
   showSourceBranch: boolean;
   /** 分组「手动/正则/引用」后缀如何显示，默认名称后 */
   groupTypeDisplayMode: GroupTypeDisplayMode;
+  /** 文件相对路径旁注如何显示，默认 short（basename） */
+  filePathDisplayMode: FilePathDisplayMode;
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
@@ -107,6 +117,7 @@ export const DEFAULT_DISPLAY_SETTINGS: DisplaySettings = {
   markerJumpHintSeconds: 1,
   showSourceBranch: true,
   groupTypeDisplayMode: 'label',
+  filePathDisplayMode: 'short',
 };
 
 /** 侧边栏节点搜索：模糊 | 精准 */

@@ -18,13 +18,15 @@
   const secondsRow = document.getElementById('markerJumpHintSecondsRow');
   const showSourceBranchInput = document.getElementById('showSourceBranch');
   const groupTypeDisplayModeSelect = document.getElementById('groupTypeDisplayMode');
+  const filePathDisplayModeSelect = document.getElementById('filePathDisplayMode');
 
-  /** @type {{ markerJumpHintMode: string, markerJumpHintSeconds: number, showSourceBranch: boolean, groupTypeDisplayMode: string }} */
+  /** @type {{ markerJumpHintMode: string, markerJumpHintSeconds: number, showSourceBranch: boolean, groupTypeDisplayMode: string, filePathDisplayMode: string }} */
   let displaySettings = {
     markerJumpHintMode: 'always',
     markerJumpHintSeconds: 1,
     showSourceBranch: true,
     groupTypeDisplayMode: 'label',
+    filePathDisplayMode: 'short',
   };
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -88,11 +90,16 @@
       groupTypeDisplayModeSelect instanceof HTMLSelectElement
         ? groupTypeDisplayModeSelect.value
         : 'label';
+    const filePathDisplayMode =
+      filePathDisplayModeSelect instanceof HTMLSelectElement
+        ? filePathDisplayModeSelect.value
+        : 'short';
     return {
       markerJumpHintMode: mode,
       markerJumpHintSeconds: seconds,
       showSourceBranch,
       groupTypeDisplayMode,
+      filePathDisplayMode,
     };
   }
 
@@ -107,6 +114,7 @@
       showSourceBranch:
         typeof settings.showSourceBranch === 'boolean' ? settings.showSourceBranch : true,
       groupTypeDisplayMode: settings.groupTypeDisplayMode || 'label',
+      filePathDisplayMode: settings.filePathDisplayMode || 'short',
     };
 
     if (modeSelect instanceof HTMLSelectElement) {
@@ -120,6 +128,9 @@
     }
     if (groupTypeDisplayModeSelect instanceof HTMLSelectElement) {
       groupTypeDisplayModeSelect.value = displaySettings.groupTypeDisplayMode;
+    }
+    if (filePathDisplayModeSelect instanceof HTMLSelectElement) {
+      filePathDisplayModeSelect.value = displaySettings.filePathDisplayMode;
     }
     syncSecondsRow();
     suppressAutosave = false;
@@ -165,6 +176,10 @@
   });
 
   groupTypeDisplayModeSelect?.addEventListener('change', () => {
+    queueAutosave(0);
+  });
+
+  filePathDisplayModeSelect?.addEventListener('change', () => {
     queueAutosave(0);
   });
 

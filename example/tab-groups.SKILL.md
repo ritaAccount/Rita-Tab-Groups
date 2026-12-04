@@ -8,7 +8,7 @@ description: >-
   groups; or change Tab Groups display/shortcut settings.
 ---
 
-<!-- tab-groups-ai-guide-version: 3 -->
+<!-- tab-groups-ai-guide-version: 9 -->
 
 # Rita Tab Groups — 项目 Skill
 
@@ -43,7 +43,8 @@ description: >-
 1. **优先直接改配置完成**，不要只教用户点侧边栏。
 2. 主要改 `.vscode/tab-groups.json`；显示/快捷键改 `.vscode/settings.json` 的 `tabGroups.display` / `tabGroups.shortcuts`。
 3. 保存后扩展会监听并刷新侧边栏。
-4. **单根工作区**；路径相对工作区根、正斜杠；`line` / `column` 从 **0** 起算；`version` 保持 **`1.5.0`**。
+4. **工作区**：单根或多根均可。多根时**每个根文件夹各自**一份 `.vscode/tab-groups.json`；同根文件路径相对**该根**、正斜杠。跨根文件写在**保存该分组的那份配置**里，并给条目加 `folder`（值为另一根的 `WorkspaceFolder.name`）。`line` / `column` 从 **0** 起算；`version` 保持 **`1.7.0`**。
+5. 分组可选 `color`（预设：red/orange/yellow/green/teal/blue/purple/pink/gray）与 `icon`（Codicon 白名单，见扩展 `groupAppearanceUtils`）；缺省即默认文件夹图标、无着色。
 
 ---
 
@@ -57,11 +58,11 @@ description: >-
 
 ---
 
-## 2. `tab-groups.json` 结构（schema `1.5.0`）
+## 2. `tab-groups.json` 结构（schema `1.7.0`）
 
 ```json
 {
-  "version": "1.5.0",
+  "version": "1.7.0",
   "groups": [],
   "configs": []
 }
@@ -78,6 +79,8 @@ description: >-
 | `files` | 文件对象数组（不是纯字符串） |
 | `config` | 可选，内嵌 `{ "type": "manual" }` 或 `{ "type": "regex", "regex": "..." }` |
 | `configId` | 可选，引用 `configs[].id`；有 `config` 时优先用 `config` |
+| `color` | 可选，预设色：`red` / `orange` / `yellow` / `green` / `teal` / `blue` / `purple` / `pink` / `gray` |
+| `icon` | 可选，Codicon：`folder` / `bookmark` / `star` / `bug` / `flame` / `beaker` / `package` / `tools` / `heart` / `lightbulb` / `rocket` / `file-code` / `database` / `server` / `shield` |
 
 无 `config` 且无 `configId` → 视为手动分组。
 
@@ -85,8 +88,9 @@ description: >-
 
 | 字段 | 说明 |
 |------|------|
-| `path` | 相对路径，如 `src/index.ts` |
+| `path` | 相对路径，如 `src/index.ts`（相对 `folder` 所指根；无 `folder` 则相对配置所在根） |
 | `alias` | 侧边栏显示名；默认可用文件名 |
+| `folder` | 可选，多根时文件所属工作区文件夹名；省略 = 与配置同根 |
 | `branch` | 可选，加入时的 Git 分支名 |
 | `markers` | 可选，按类型分组的书签 |
 
@@ -193,7 +197,8 @@ description: >-
     "markerJumpHintMode": "always",
     "markerJumpHintSeconds": 1,
     "showSourceBranch": true,
-    "groupTypeDisplayMode": "label"
+    "groupTypeDisplayMode": "label",
+    "filePathDisplayMode": "short"
   },
   "tabGroups.shortcuts": {
     "addToGroup": "ctrl+shift+i",
@@ -204,7 +209,9 @@ description: >-
     "addFunction": "ctrl+shift+;",
     "addText": "ctrl+shift+'",
     "prevCursor": "ctrl+shift+[",
-    "nextCursor": "ctrl+shift+]"
+    "nextCursor": "ctrl+shift+]",
+    "setGroupColor": "ctrl+alt+c",
+    "setGroupIcon": "ctrl+alt+i"
   }
 }
 ```
@@ -215,15 +222,22 @@ description: >-
 | `hover` | 仅悬停显示 |
 | `both` | 名称后与悬停都显示 |
 
-快捷键写入 settings 后，用户若要立刻全局生效，可能还需在扩展设置页保存一次以同步本机 `keybindings.json`；改 settings 本身即可完成配置层面修改。
+| `filePathDisplayMode` | 含义 |
+|------------------------|------|
+| `short` | 旁注仅 basename（默认，优先保住别名） |
+| `hover` | 路径仅悬停显示 |
+| `full` | 旁注完整相对路径 |
+
+快捷键写入 settings 后，用户若要立刻全局生效，可能还需在扩展设置页保存一次以同步本机 `keybindings.json`；改 settings 本身即可完成配置层面修改。某键写成 `""` 表示**不绑定**（并解除扩展默认键）。
 
 ---
 
 ## 4. 可选：执行扩展命令
 
-支持 `executeCommand` 时可调用（需单根工作区），例如：
+支持 `executeCommand` 时可调用（需已打开至少一个工作区文件夹），例如：
 
 - `tabGroups.createGroup` / `tabGroups.createSubGroup` / `tabGroups.deleteGroup` / `tabGroups.renameGroup`
+- `tabGroups.setGroupColor` / `tabGroups.setGroupIcon`
 - `tabGroups.addToGroup` / `tabGroups.removeFromGroup`
 - `tabGroups.addCursor` / `tabGroups.addFunction` / `tabGroups.addText`
 - `tabGroups.scanFiles` / `tabGroups.openSettings`
@@ -237,5 +251,5 @@ description: >-
 
 1. 用户说「建个分组把这些文件放进去」「给这个函数加个标记」→ 直接改 `tab-groups.json`。  
 2. 改前读现有 JSON，保持 `id` / `children` / `level` 一致，避免重复 `path`。  
-3. `version` 保持与扩展一致（当前 `1.5.0`）；不要擅自降级。  
+3. `version` 保持与扩展一致（当前 `1.7.0`）；不要擅自降级。  
 4. 不要把示例路径当成用户仓库里一定存在的文件。

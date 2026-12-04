@@ -100,7 +100,8 @@
             "markerJumpHintMode": "always",
             "markerJumpHintSeconds": 1,
             "showSourceBranch": true,
-            "groupTypeDisplayMode": "label"
+            "groupTypeDisplayMode": "label",
+            "filePathDisplayMode": "short"
           },
           "properties": {
             "markerJumpHintMode": {
@@ -136,6 +137,17 @@
               ],
               "default": "label",
               "description": "分组类型（手动/正则/引用）的显示位置"
+            },
+            "filePathDisplayMode": {
+              "type": "string",
+              "enum": ["short", "hover", "full"],
+              "enumDescriptions": [
+                "旁注仅显示文件名（basename），完整路径悬停查看",
+                "路径仅悬停显示，旁注尽量弱化",
+                "旁注显示完整相对路径"
+              ],
+              "default": "short",
+              "description": "文件节点相对路径在侧边栏旁注的显示方式（优先保证别名可读）"
             }
           }
         },
@@ -268,7 +280,23 @@
       },
       {
         "command": "tabGroups.copyPath",
-        "title": "复制路径"
+        "title": "复制相对路径"
+      },
+      {
+        "command": "tabGroups.copyDisplayName",
+        "title": "复制显示名"
+      },
+      {
+        "command": "tabGroups.copyAbsolutePath",
+        "title": "复制绝对路径"
+      },
+      {
+        "command": "tabGroups.copyBranchName",
+        "title": "复制分支名"
+      },
+      {
+        "command": "tabGroups.showFileDetails",
+        "title": "查看全部信息…"
       },
       {
         "command": "tabGroups.renameFile",
@@ -560,9 +588,29 @@
           "group": "1_marker@2"
         },
         {
+          "command": "tabGroups.copyDisplayName",
+          "when": "view == tabGroupsView && (viewItem == file || viewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@1"
+        },
+        {
           "command": "tabGroups.copyPath",
           "when": "view == tabGroupsView && (viewItem == file || viewItem == missingFile) && workspaceFolderCount >= 1",
-          "group": "1_file@5"
+          "group": "2_copy@2"
+        },
+        {
+          "command": "tabGroups.copyAbsolutePath",
+          "when": "view == tabGroupsView && (viewItem == file || viewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@3"
+        },
+        {
+          "command": "tabGroups.copyBranchName",
+          "when": "view == tabGroupsView && (viewItem == file || viewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@4"
+        },
+        {
+          "command": "tabGroups.showFileDetails",
+          "when": "view == tabGroupsView && (viewItem == file || viewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "3_info@1"
         }
       ],
       "webview/context": [
@@ -682,9 +730,29 @@
           "group": "1_marker@2"
         },
         {
+          "command": "tabGroups.copyDisplayName",
+          "when": "webviewId == tabGroupsView && (webviewItem == file || webviewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@1"
+        },
+        {
           "command": "tabGroups.copyPath",
           "when": "webviewId == tabGroupsView && (webviewItem == file || webviewItem == missingFile) && workspaceFolderCount >= 1",
-          "group": "1_file@5"
+          "group": "2_copy@2"
+        },
+        {
+          "command": "tabGroups.copyAbsolutePath",
+          "when": "webviewId == tabGroupsView && (webviewItem == file || webviewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@3"
+        },
+        {
+          "command": "tabGroups.copyBranchName",
+          "when": "webviewId == tabGroupsView && (webviewItem == file || webviewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "2_copy@4"
+        },
+        {
+          "command": "tabGroups.showFileDetails",
+          "when": "webviewId == tabGroupsView && (webviewItem == file || webviewItem == missingFile) && workspaceFolderCount >= 1",
+          "group": "3_info@1"
         }
       ],
       "editor/title/context": [

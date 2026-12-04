@@ -129,6 +129,7 @@ macOS 上用户快捷键文件大致在：
 | `markerJumpHintSeconds` | 仅 `timed` 时有效，范围 0.5～60 秒 | `1` |
 | `showSourceBranch` | 是否在侧边栏显示来源分支（旁注截断，悬停看完整名） | `true` |
 | `groupTypeDisplayMode` | 分组类型显示：`label` 名称后 / `hover` 仅悬停 / `both` 都显示 | `label` |
+| `filePathDisplayMode` | 文件路径旁注：`short` 仅 basename / `hover` 仅悬停 / `full` 完整相对路径 | `short` |
 
 **`tabGroups.search`**
 

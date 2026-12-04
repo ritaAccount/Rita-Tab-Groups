@@ -1,0 +1,11 @@
+{
+  "version": 9,
+  "kind": "skill",
+  "from": 8,
+  "summary": "补充文件路径旁注显示设置 filePathDisplayMode",
+  "changes": [
+    "tabGroups.display 增加 filePathDisplayMode：short（默认）/ hover / full",
+    "说明窄侧栏优先保证文件别名（alias）可读"
+  ],
+  "targets": [".cursor/skills/tab-groups/SKILL.md"]
+}

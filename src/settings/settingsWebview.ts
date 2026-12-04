@@ -477,7 +477,7 @@ function getWebviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri): stri
           <div class="setting-item">
             <div class="setting-text">
               <div class="setting-title">配置版本更新</div>
-              <div class="setting-desc" id="versionDesc">检查并升级 tab-groups.json schema</div>
+              <div class="setting-desc" id="versionDesc">检查并升级 tab-groups.json schema；写回前会备份为 tab-groups.json.bak</div>
             </div>
             <button type="button" class="primary" id="upgradeConfig">检查更新</button>
           </div>
@@ -550,6 +550,18 @@ function getWebviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri): stri
               <option value="label">名称后面</option>
               <option value="hover">仅悬停</option>
               <option value="both">都显示</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">文件路径旁注</div>
+              <div class="setting-desc">窄侧栏优先保证别名可读：短文件名、仅悬停，或完整相对路径</div>
+            </div>
+            <select id="filePathDisplayMode" class="setting-select" aria-label="文件路径旁注">
+              <option value="short">短路径（文件名）</option>
+              <option value="hover">仅悬停</option>
+              <option value="full">完整相对路径</option>
             </select>
           </div>
 

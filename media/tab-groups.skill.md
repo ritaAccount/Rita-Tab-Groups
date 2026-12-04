@@ -8,7 +8,7 @@ description: >-
   groups; or change Tab Groups display/shortcut settings.
 ---
 
-<!-- tab-groups-ai-guide-version: 8 -->
+<!-- tab-groups-ai-guide-version: 9 -->
 
 # Rita Tab Groups — 项目 Skill
 
@@ -197,7 +197,8 @@ description: >-
     "markerJumpHintMode": "always",
     "markerJumpHintSeconds": 1,
     "showSourceBranch": true,
-    "groupTypeDisplayMode": "label"
+    "groupTypeDisplayMode": "label",
+    "filePathDisplayMode": "short"
   },
   "tabGroups.shortcuts": {
     "addToGroup": "ctrl+shift+i",
@@ -220,6 +221,12 @@ description: >-
 | `label` | 「手动/正则」显示在分组名后（默认） |
 | `hover` | 仅悬停显示 |
 | `both` | 名称后与悬停都显示 |
+
+| `filePathDisplayMode` | 含义 |
+|------------------------|------|
+| `short` | 旁注仅 basename（默认，优先保住别名） |
+| `hover` | 路径仅悬停显示 |
+| `full` | 旁注完整相对路径 |
 
 快捷键写入 settings 后，用户若要立刻全局生效，可能还需在扩展设置页保存一次以同步本机 `keybindings.json`；改 settings 本身即可完成配置层面修改。某键写成 `""` 表示**不绑定**（并解除扩展默认键）。
 
