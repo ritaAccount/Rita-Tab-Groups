@@ -774,3 +774,31 @@ media/shortcuts.js        # 按键捕获逻辑
 
 **涉及**：`fileDetailsWebview.ts`、`commands.ts`、`tabGroupsManager.ts`、`README.md`、`developer-readme.md`、`src/explain.md`
 
+
+---
+
+### 配置迁移前自动备份（2026-05-01）
+
+| 项 | 决策 |
+|----|------|
+| 动机 | normalize / schema 升级写回前无备份，迁坏会覆盖用户 `.vscode/tab-groups.json` |
+| 时机 | `TabGroupsManager.load` 判定 `migrated` 后、`save` 前 |
+| 路径 | `.vscode/tab-groups.json.bak`（`CONFIG_BACKUP_RELATIVE_PATH`）；每次迁移覆盖写入 |
+| 失败 | 备份失败则**取消写回**（原文件不动）；内存保留规范化结构但 `version` 仍为旧值，便于重试 |
+| 入口 | 自动 load 与设置页「配置版本更新」均走同一 `load` |
+
+**涉及**：`types.ts`、`tabGroupsManager.ts`、`settingsWebview.ts`、`README.md`、`developer-readme.md`
+
+---
+
+### 配置迁移前自动备份（2026-05-01）
+
+| 项 | 决策 |
+|----|------|
+| 动机 | normalize / schema 升级写回前无备份，迁坏会覆盖用户 `.vscode/tab-groups.json` |
+| 时机 | `TabGroupsManager.load` 判定 `migrated` 后、`save` 前 |
+| 路径 | `.vscode/tab-groups.json.bak`（`CONFIG_BACKUP_RELATIVE_PATH`）；每次迁移覆盖写入 |
+| 失败 | 备份失败则**取消写回**（原文件不动）；内存保留规范化结构但 `version` 仍为旧值，便于重试 |
+| 入口 | 自动 load 与设置页「配置版本更新」均走同一 `load` |
+
+**涉及**：`types.ts`、`tabGroupsManager.ts`、`settingsWebview.ts`、`README.md`、`developer-readme.md`
